@@ -121,6 +121,10 @@ const deckOrder = (a: string, b: string) => {
   return y.grade - x.grade || Number(!!x.trigger) - Number(!!y.trigger) || a.localeCompare(b);
 };
 
+/** Name A–Z; the printings of one name stay together in set order. */
+const byName = (a: SearchEntry, b: SearchEntry) =>
+  a.def.name.localeCompare(b.def.name) || a.def.id.localeCompare(b.def.id);
+
 type Modal =
   /** B6: `list` is the sequence previous/next step through (the search results, or the deck) */
   | { kind: 'details'; id: string; list: readonly string[] }
@@ -155,6 +159,8 @@ export function DeckBuilder({
   const [dirty, setDirty] = useState(false);
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  /** Feedback brief 2026-12-11 item 8: 'name' groups same-name printings from different sets. */
+  const [sortBy, setSortBy] = useState<'set' | 'name'>('set');
   const [limit, setLimit] = useState(PAGE);
   const [modal, setModal] = useState<Modal | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -166,10 +172,10 @@ export function DeckBuilder({
   const rules = PLAY_FORMATS[format].format;
   const gEra = rules.maxGDeckSize.value > 0;
   const q = useDeferredValue(query);
-  const shown = useMemo(
-    () => search(POOLS[format].index, q).filter((e) => matches(e.def, filters)),
-    [format, q, filters],
-  );
+  const shown = useMemo(() => {
+    const hits = search(POOLS[format].index, q).filter((e) => matches(e.def, filters));
+    return sortBy === 'name' ? [...hits].sort(byName) : hits;
+  }, [format, q, filters, sortBy]);
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const id of [...cards, ...gDeck]) m.set(id, (m.get(id) ?? 0) + 1);
@@ -676,6 +682,16 @@ export function DeckBuilder({
             options={[
               { value: '', label: 'Any rarity' },
               ...RARITIES.map((r) => ({ value: r, label: r })),
+            ]}
+          />
+          <Select
+            className="filter"
+            ariaLabel="Sort"
+            value={sortBy}
+            onChange={(v) => setSortBy(v === 'name' ? 'name' : 'set')}
+            options={[
+              { value: 'set', label: 'Sort: set order' },
+              { value: 'name', label: 'Sort: name (A–Z)' },
             ]}
           />
           <Button

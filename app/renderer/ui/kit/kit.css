@@ -331,6 +331,7 @@
   border-radius: var(--ui-radius);
   background: var(--ui-surface);
   box-shadow: var(--ui-shadow), var(--ui-glow);
+  transform-origin: var(--radix-select-content-transform-origin);
   animation: ui-pop var(--ui-dur) var(--ui-ease);
 }
 .ui-select-viewport {
@@ -637,7 +638,7 @@
     var(--ui-surface);
   box-shadow: var(--ui-shadow), var(--ui-glow);
   color: var(--ui-text);
-  animation: ui-dialog-in 200ms var(--ui-ease);
+  animation: ui-dialog-in calc(200ms * var(--anim, 1)) var(--ui-ease);
 }
 .ui-dialog:focus {
   outline: none;

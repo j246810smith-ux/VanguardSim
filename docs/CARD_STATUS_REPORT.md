@@ -2183,7 +2183,7 @@ All cards complete.
 
 | Total | Officially verified | Effects implemented | Effects missing | Needs review | Tests covered | Art | Complete |
 | ----- | ------------------- | ------------------- | --------------- | ------------ | ------------- | --- | -------- |
-| 45    | 40                  | 43                  | 2               | 0            | 22            | 0   | 0        |
+| 45    | 40                  | 43                  | 2               | 0            | 26            | 0   | 0        |
 
 ### Incomplete
 
@@ -2223,11 +2223,11 @@ All cards complete.
 - G-CMB01-034 Dunesand Knight, Radhud — no art
 - G-CMB01-035 Flash Player, Niviane — effect missing, no art
 - G-CMB01-036 Margal — no art
-- G-CMB01-037 突貫する根絶者 ヰギー — data, no test, no art
-- G-CMB01-038 貪り喰う根絶者 ジェヰル — data, no test, no art
+- G-CMB01-037 突貫する根絶者 ヰギー — data, no art
+- G-CMB01-038 貪り喰う根絶者 ジェヰル — data, no art
 - G-CMB01-039 呼応する根絶者 エルロ — data, no test, no art
-- G-CMB01-040 心酔する根絶者 グヰム — data, no test, no art
-- G-CMB01-041 遊泳する根絶者 ニヱ — data, no test, no art
+- G-CMB01-040 心酔する根絶者 グヰム — data, no art
+- G-CMB01-041 遊泳する根絶者 ニヱ — data, no art
 - G-CMB01-042 Squeezing Deletor, Id — no art
 - G-CMB01-043 Polypod Deletor, Oloron — no art
 - G-CMB01-044 Taunting Deletor, Gotho — effect missing, no art

@@ -7,6 +7,7 @@ import { currentCritical, type GameState } from '../../src/engine';
 import { gApply, gAttack, gCtx, gLegal, settle, type Run } from '../fixtures/gEra';
 import {
   act,
+  andThen,
   callFrom,
   def,
   faceUpDamage,
@@ -331,6 +332,37 @@ describe('G-BT05: Dogetts changes the cost of Legion', () => {
     expect(paid!.state.players[0].drop).toHaveLength(0);
   });
 
+  // Owner's rule 2026-12-11 (feedback brief item 2): with Delayed Legion on, Dogetts on (RC)
+  // replaces only the cost; it is never added to the house rule's cost. The delayed mate
+  // handling stays.
+  it('G-BT05-044 with Delayed Legion: Dogetts replaces the house-rule cost, never adds to it', () => {
+    const low = g1('Pale Moon');
+    const high = g2('Pale Moon');
+    const make = (highs: number, lows: number) => {
+      const s = scene(
+        [PM, KG],
+        { circles: { vanguard: 'BT17-037', front_left: 'G-BT05-044' } },
+        KG3,
+        {
+          at: 'main',
+          also: [...Array<string>(highs).fill(high), ...Array<string>(lows).fill(low)],
+        },
+      );
+      let t = fill(s, 'drop', highs, high);
+      if (lows) t = fill(t, 'drop', lows, low);
+      return { ...t, customRules: { ...t.customRules, delayedLegion: true } };
+    };
+    // only the house rule's normal units, no grade 2 cards: Dogetts' cost cannot be paid
+    expect(act(make(0, 4), 'vanguard')).toBeNull();
+    // four grade 2 and four grade 1 cards: exactly the four grade 2 cards are paid
+    const r = act(make(4, 4), 'vanguard');
+    expect(r).not.toBeNull();
+    const drop = r!.state.players[0].drop.map((id) => def(r!.state, id));
+    expect(drop).toEqual(Array<string>(4).fill(low));
+    // the Delayed Legion handling of the mate still applies
+    expect(r!.state.delayedLegions?.length ?? 0).toBe(r!.state.players[0].legion ? 1 : 0);
+  });
+
   it('G-BT05-044: from all clans', () => {
     expect(gCtx.registry.get('G-BT05-044').abilities.some((a) => a.id === 'all_clans')).toBe(true);
   });
@@ -534,6 +566,50 @@ describe('G-BT05: vanguards and rear-guards', () => {
       'G-BT05-099',
       'G-BT05-104',
     );
+  });
+
+  // Feedback brief 2026-12-11 item 1: Juge failed when the opponent's Legion Mate was grade 2.
+  it('G-BT05-104 Juge: works when a legion with a grade 2 Legion Mate attacks, not against a plain grade 3', () => {
+    const mate = g2('Kagero');
+    const juge = (legion: boolean) => {
+      let s = scene(
+        [KG, PM],
+        { circles: { vanguard: 'G-BT01-014' } },
+        {
+          circles: { vanguard: PM3 },
+          hand: ['G-BT05-104'],
+        },
+        { also: [mate] },
+      );
+      s = structuredClone(s);
+      const pl = s.players[0];
+      if (legion) {
+        const leader = pl.circles.vanguard[0]!;
+        const id = pl.deck.splice(
+          pl.deck.findIndex((x) => def(s, x) === mate),
+          1,
+        )[0]!;
+        pl.circles.vanguard.unshift(id);
+        s.cards[id]!.faceUp = true;
+        pl.legion = { leader, mate: id };
+        s.everInLegion.push(leader, id);
+      }
+      const vg = unitAt(s, 1, 'vanguard');
+      let r = settle(gAttack(s), {
+        stopWhen: (st) => st.battle?.step === 'guard' && !st.pendingChoice,
+      });
+      const g = r.state.players[1].hand.find((id) => def(r.state, id) === 'G-BT05-104')!;
+      r = settle(andThen(r, { type: 'GUARD', player: 1, cardId: g }));
+      return r.events.some(
+        (e) =>
+          e.type === 'RESTRICTION_ADDED' &&
+          e.restriction.target === vg &&
+          e.restriction.restriction === 'cannot_be_hit',
+      );
+    };
+    expect(gCtx.registry.get('G-BT01-014').grade).toBe(3);
+    expect(juge(false)).toBe(false);
+    expect(juge(true)).toBe(true);
   });
 
   it('G-BT05-084 Euphemia: Limit Break always active', () => {

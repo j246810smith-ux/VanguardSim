@@ -613,30 +613,50 @@ button {
   padding: 2px 7px;
   box-shadow: 0 0 10px var(--gold-glow);
 }
-/* Legion (prompt pack 2026-11-15, 2B; was side by side, D-028): the Legion Leader stands on the
-   vanguard circle as the vanguard, and the Legion Mate directly behind it, offset towards its
-   owner's back row so its lower edge shows. Clicking the mate opens its details only. */
+/* Legion (owner's layout 2026-12-11, from their screenshots; before: the mate tucked behind, 2B):
+   the Legion Leader on the left and the Legion Mate on its right, side by side on the vanguard
+   circle, overlapping a little. The leader is on top, so its power plate is never covered; the
+   mate's own plate shows beside it. The opponent's side is mirrored (their left is our right).
+   Clicking the mate opens its details only. */
+.circle.legion {
+  z-index: 4; /* the leader's plate above the rear-guard behind */
+}
 .circle.legion > .unit {
   z-index: 3;
+  translate: -38px 0;
+}
+.circle.legion.side-opp > .unit {
+  translate: 38px 0;
 }
 .mate {
   position: absolute;
   left: 50%;
   top: 50%;
-  translate: calc(-50% + 26px) calc(-50% + 34px);
+  translate: calc(-50% + 38px) -50%;
   z-index: 1;
   cursor: pointer;
-  filter: brightness(0.82);
+  filter: brightness(0.88);
 }
 .side-opp .mate {
-  translate: calc(-50% - 26px) calc(-50% - 34px);
+  translate: calc(-50% - 38px) -50%;
 }
 .mate:hover {
   filter: none;
 }
-/* the mate's power is in the legion chip; its own plate would sit under the leader's */
-.mate .power-plate {
-  display: none;
+/* the mate's plate, smaller and to the outside, so it never hides the leader's */
+.circle.legion .mate .power-plate {
+  min-width: 0;
+  font-size: 24px;
+  left: auto;
+  right: -46px;
+  transform: none;
+}
+.circle.legion.side-opp .mate .power-plate {
+  right: auto;
+  left: -46px;
+}
+.table .circle.legion .mate .power-plate {
+  transform: translateZ(2px) rotateX(calc(-1deg * var(--tilt, 45)));
 }
 .legion-bracket {
   display: none;
@@ -860,7 +880,9 @@ button {
   color: rgba(200, 215, 240, 0.4);
   background: rgba(12, 20, 38, 0.7);
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
-  transition: all calc(0.2s * var(--anim));
+  transition-property: width, font-size, color, background, box-shadow;
+  transition-duration: calc(0.2s * var(--anim));
+  transition-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
 }
 .phase.done {
   color: rgba(200, 215, 240, 0.6);
@@ -1008,7 +1030,12 @@ button {
   border: 1px solid rgba(140, 180, 240, 0.35);
   border-radius: 10px;
   cursor: pointer;
-  transition: all calc(0.15s * var(--anim));
+  transition-property: transform, border-color, box-shadow, opacity;
+  transition-duration: calc(0.15s * var(--anim));
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.action:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .action svg {
   width: 30px;
@@ -2535,7 +2562,7 @@ input.text {
   );
   background-size: 260% 100%;
   mix-blend-mode: screen;
-  animation: draw-sheen 0.6s 0.15s ease-out both;
+  animation: draw-sheen calc(0.6s * var(--anim)) calc(0.15s * var(--anim)) ease-out both;
 }
 @keyframes draw-sheen {
   from {
@@ -2739,7 +2766,7 @@ input.text {
   color: var(--gold);
 }
 .ability-callout.live .ac-goal {
-  animation: pulse calc(1.6s * var(--anim)) ease-in-out infinite;
+  animation: pulse calc(1.6s / max(var(--anim), 0.01)) ease-in-out infinite;
 }
 .ability-callout .ac-text {
   font: 12px/1.3 var(--font-body);
@@ -3695,7 +3722,7 @@ input.text {
   height: 5px;
   border-radius: 50%;
   background: currentColor;
-  animation: think-dot calc(1.2s * var(--anim)) ease-in-out infinite;
+  animation: think-dot calc(1.2s / max(var(--anim), 0.01)) ease-in-out infinite;
 }
 .thinking .dots i:nth-child(2) {
   animation-delay: calc(0.2s * var(--anim));
@@ -5729,7 +5756,7 @@ button.looked-card {
 .circle.in-battle-target .ring svg {
   opacity: 1;
   filter: drop-shadow(0 0 16px var(--opp)) drop-shadow(0 0 6px var(--opp));
-  animation: target-pulse calc(1.1s * var(--anim, 1)) ease-in-out infinite;
+  animation: target-pulse calc(1.1s / max(var(--anim, 1), 0.01)) ease-in-out infinite;
 }
 @keyframes target-pulse {
   50% {

@@ -45,7 +45,7 @@ export function houseRules(view: GameState): RuleLine[] {
       name: 'Negromarl',
       on: !!r.negromarl && originalFormats,
       value: !originalFormats ? 'Original era only' : r.negromarl ? `+${r.negromarl} power` : 'Off',
-      help: 'Witch Doctor of the Abyss, Negromarl (BT02) gets the bonus on the vanguard and rear-guard circles.',
+      help: 'Witch Doctor of the Abyss, Negromarl (BT02) gets the bonus on the vanguard circle only.',
     },
     {
       name: 'OG-assist',

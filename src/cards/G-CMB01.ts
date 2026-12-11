@@ -603,7 +603,7 @@ export const G_CMB01: SetAbilities = {
     }),
   ],
   'G-CMB01-036': { sameAs: 'BT02-059' },
-  // (unofficial) Assaulting Deletor, Igii
+  // Penetrate Deletor, Iggy (the EN-only BT16-116EN; official English name)
   'G-CMB01-037': [
     ab.auto({
       id: '1',
@@ -614,7 +614,7 @@ export const G_CMB01: SetAbilities = {
       text: text('G-CMB01-037', 0),
     }),
   ],
-  // (unofficial) Devouring Deletor, Jeil
+  // Greedy Deletor, Jail (BT16-119EN)
   'G-CMB01-038': [
     ab.auto({
       id: '1',
@@ -643,7 +643,7 @@ export const G_CMB01: SetAbilities = {
       text: text('G-CMB01-039', 1),
     }),
   ],
-  // (unofficial) Infatuated Deletor, Guim
+  // Idolizing Deletor, Guim (BT16-048EN)
   'G-CMB01-040': [
     ab.auto({
       id: '1',
@@ -655,7 +655,7 @@ export const G_CMB01: SetAbilities = {
       text: text('G-CMB01-040', 0),
     }),
   ],
-  // (unofficial) Swimming Deletor, Nie
+  // Natatorial Deletor, Nie (BT16-126EN)
   'G-CMB01-041': [
     ab.forerunner(),
     ab.act({

@@ -39,29 +39,36 @@ export function declareAttack(
     setOrientation(d, attacker, 'rest'); // a legion rests both units (CR 10.1.24.5, 10.1.24.11)
   if (boosterOption) setOrientation(d, boosterOption.id, 'rest'); // CR 7.3.1.6
 
+  const attackerMate =
+    option.attackerCircle === 'vanguard'
+      ? (activeLegion(s.players[s.activePlayer])?.mate ?? null)
+      : null;
+  // A legion attacks as one unit (CR 10.1.24): an attack shape given to the Legion Mate (Dragonic
+  // Kaiser Vermillion's "battles every unit in your opponent's front row", made free by Dragonic
+  // Kaiser Crimson) is the legion's attack shape too.
+  const shape = (p: Parameters<typeof hasPermission>[3]) =>
+    hasPermission(s, d.ctx, attacker, p) ||
+    (attackerMate !== null && hasPermission(s, d.ctx, attackerMate, p));
   s.battle = {
     attacker,
     attackerCircle: option.attackerCircle,
-    attackerMate:
-      option.attackerCircle === 'vanguard'
-        ? (activeLegion(s.players[s.activePlayer])?.mate ?? null)
-        : null,
+    attackerMate,
     target,
     targetCircle: targetOption.circle,
     // "battles every unit in your opponent's front row in one attack" (CR 7.3.1.4.5); "all of your
     // opponent's units" takes in the back row as well (PR12 Exculpate the Blaster)
-    extraTargets: hasPermission(s, d.ctx, attacker, 'attack_all_units')
+    extraTargets: shape('attack_all_units')
       ? unitsOf(s, other(s.activePlayer)).flatMap((id) => {
           const at = locate(s, id);
           return id !== target && at.zone === 'circle' ? [{ id, circle: at.circle }] : [];
         })
-      : hasPermission(s, d.ctx, attacker, 'attack_vanguard_and_rear_guard')
+      : shape('attack_vanguard_and_rear_guard')
         ? // the attack's other target: the vanguard, or the first rear-guard that can be attacked
           option.targets
             .filter((t) => t.id !== target)
             .filter((t) => (targetOption.circle === 'vanguard') === (t.circle !== 'vanguard'))
             .slice(0, 1)
-        : hasPermission(s, d.ctx, attacker, 'attack_entire_front_row')
+        : shape('attack_entire_front_row')
           ? option.targets.filter(
               (t) => t.id !== target && (t.circle === 'vanguard' || t.circle.startsWith('front')),
             )
@@ -82,12 +89,14 @@ export function declareAttack(
     attacker,
     target,
     booster: s.battle.booster,
+    attackerMate,
+    extraTargets: s.battle.extraTargets.map((t) => t.id),
   });
   // the extra targets are chosen with the attack, before "when this unit attacks" abilities play
   const next: Task[] = [];
-  if (hasPermission(s, d.ctx, attacker, 'attack_four_units')) {
+  if (shape('attack_four_units')) {
     next.push({ kind: 'choose_attack_targets', atomic: true });
-  } else if (hasPermission(s, d.ctx, attacker, 'attack_three_per_heart')) {
+  } else if (shape('attack_three_per_heart')) {
     // the declared target is one of the chosen units: up to 3 × hearts in all
     const hearts = Math.max(1, s.players[s.activePlayer].hearts.length);
     next.push({ kind: 'choose_attack_targets', upTo: 3 * hearts - 1, atomic: true });

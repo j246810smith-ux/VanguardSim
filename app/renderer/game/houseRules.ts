@@ -81,7 +81,7 @@ export const MEGA_BLAST_HELP =
   'Mega Blast: an ability costing Counter Blast 5 & Soul Blast 8 may be paid with Counter Blast 4 & Soul Blast 6 instead (Vanguard ZERO style). When you could pay both, you choose.';
 
 export const NEGROMARL_HELP =
-  'Negromarl (Original era): Witch Doctor of the Abyss, Negromarl (BT02) gets +2000 power on the vanguard and rear-guard circles (press again for +3000). Other power effects add on top as usual; its shield is unchanged.';
+  'Negromarl (Original era): Witch Doctor of the Abyss, Negromarl (BT02) gets +2000 power on the vanguard circle only (press again for +3000). Other power effects add on top as usual; its shield is unchanged.';
 export const OG_ASSIST_HELP =
   'OG-assist (Original era): once per game, at the start of your Ride Phase, reveal the top seven cards of your deck. If one is exactly one grade above your vanguard you must take one by discarding two other cards, and ride it in your next Ride Phase. The others go to the bottom of your deck in the same order. A try that finds nothing still uses it up and costs nothing.';
 

@@ -145,3 +145,19 @@ describe('card details in the deck builder', () => {
     expect(screen.getByTestId('details-race').textContent).toBe('Human'); // Blaster Blade
   });
 });
+
+// Feedback brief 2026-12-11 item 8: same-name printings from different sets side by side.
+describe('card pool sort', () => {
+  afterEach(cleanup);
+  it('"name (A–Z)" orders the pool by name, keeping printings of one name together', () => {
+    cleanup(); // an earlier test's builder may still be mounted
+    render(<DeckBuilder onBack={() => {}} mode="browse" />);
+    fireEvent.click(screen.getByRole('combobox', { name: 'Sort' }));
+    fireEvent.keyDown(screen.getByRole('option', { name: 'Sort: name (A–Z)' }), { key: 'Enter' });
+    const names = [...document.querySelectorAll<HTMLElement>('.pool-card')].map(
+      (el) => ctx.registry.get(el.dataset.testid!.slice(5)).name,
+    );
+    expect(names.length).toBeGreaterThan(20);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  });
+});

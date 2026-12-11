@@ -79,7 +79,7 @@ export const NEGROMARL = 'BT02-012';
 
 /**
  * House rule Negromarl (`customRules.negromarl`, Original era and Original Era — Expanded): the
- * unit BT02-012 on (VC) or (RC) gets the bonus (not a guardian: shield is unchanged).
+ * unit BT02-012 on (VC) gets the bonus; not on (RC) or (GC) (owner 2026-12-11; shield unchanged).
  */
 export function negromarlBonus(state: GameState, id: InstanceId): number {
   const bonus = state.customRules?.negromarl;
@@ -87,7 +87,7 @@ export function negromarlBonus(state: GameState, id: InstanceId): number {
   const card = state.cards[id];
   if (!card || card.deleted || card.definitionId !== NEGROMARL) return 0;
   const at = locate(state, id);
-  return at.zone === 'circle' ? bonus : 0;
+  return at.zone === 'circle' && at.circle === 'vanguard' ? bonus : 0;
 }
 
 /** The Original era's formats: Strict and Expanded (both are played under CR 1.29). */

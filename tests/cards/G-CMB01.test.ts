@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { BasicController } from '../../src/ai/basicController';
 import { runMatch } from '../../src/sim/runMatch';
-import { checkZoneInvariant } from '../../src/engine';
+import { checkZoneInvariant, validateDeck } from '../../src/engine';
 import { gCtx } from '../fixtures/gEra';
 import { maker } from '../fixtures/gSets';
 
@@ -50,5 +50,34 @@ describe('G-CMB01 decks played out by the basic AI', () => {
       expect(truncated).toBe(false);
       expect(checkZoneInvariant(finalState)).toEqual([]);
     }
+  });
+});
+
+// Feedback brief 2026-12-11 item 7: the Japanese printings of the EN-only BT16 Deletors are the same
+// cards, so they share the official English name and the deck limit counts them together.
+describe('G-CMB01: the BT16 Deletors share one identity', () => {
+  const pairs: [string, string][] = [
+    ['G-CMB01-037', 'BT16-116EN'],
+    ['G-CMB01-038', 'BT16-119EN'],
+    ['G-CMB01-040', 'BT16-048EN'],
+    ['G-CMB01-041', 'BT16-126EN'],
+  ];
+  it.each(pairs)('%s has the name of %s', (g, o) => {
+    expect(gCtx.registry.get(g).name).toBe(gCtx.registry.get(o).name);
+  });
+  it('four of each printing is eight copies of one name: too many', () => {
+    const filler = gCtx.registry
+      .all()
+      .filter((d) => d.clan === 'Link Joker' && d.cardType === 'normal_unit')
+      .map((d) => d.id)
+      .filter((id) => !pairs.flat().includes(id));
+    const cards = [...Array<string>(4).fill('G-CMB01-037'), ...Array<string>(4).fill('BT16-116EN')];
+    for (let i = 0; cards.length < 50; i++) cards.push(filler[Math.floor(i / 4) % filler.length]!);
+    const issues = validateDeck(
+      { firstVanguard: cards[0]!, cards },
+      gCtx.registry,
+      gCtx.format,
+    ).filter((i) => i.code === 'TOO_MANY_COPIES');
+    expect(issues.some((i) => i.message.includes('Penetrate Deletor, Iggy'))).toBe(true);
   });
 });

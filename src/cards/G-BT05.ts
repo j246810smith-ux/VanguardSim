@@ -1849,8 +1849,14 @@ export const G_BT05: SetAbilities = {
       id: '1',
       zones: ['any'],
       trigger: ab.placedOn('GC'),
-      condition: ab.exists(
-        ab.units('opponent', ['VC'], { attacking: true, grade: { min: 2, max: 2 } }),
+      // a legion attacks as both cards (CR 10.1.24): a grade 2 Legion Mate is a grade 2 vanguard
+      // that attacked (owner's report 2026-12-11)
+      condition: ab.any(
+        ab.exists(ab.units('opponent', ['VC'], { attacking: true, grade: { min: 2, max: 2 } })),
+        ab.all(
+          ab.exists(ab.units('opponent', ['VC'], { attacking: true })),
+          ab.exists(ab.units('opponent', ['VC'], { legionMate: true, grade: { min: 2, max: 2 } })),
+        ),
       ),
       effect: [
         ab.choose('t', ab.units('you', ['VC', 'RC'], { beingAttacked: true }), 1, { upTo: true }),

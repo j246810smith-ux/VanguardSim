@@ -736,6 +736,10 @@ export const breakRide = (a: {
  * With the Delayed Legion house rule on, the four cards must be normal units without Sentinel,
  * the deck is shuffled before the search, and the Legion Mate leaves at the start of the
  * player's next stand phase (game/delayedLegion.ts).
+ *
+ * Dogetts (owner's precedence, 2026-12-11): while it is on an (RC), its printed cost REPLACES the
+ * cost, with or without Delayed Legion; the two costs never add up. Delayed Legion's timing for
+ * the mate still applies.
  */
 /** Delayed Legion's Seek Mate cost: normal units (no trigger icon) without Sentinel. */
 const DELAYED_COST = { trigger: 'none', sentinel: false } as const;
@@ -762,7 +766,11 @@ export const seekMate = (a: {
           count(cards('you', ['drop']), { min: 4 }),
         ),
         all(DOGETTS_IN_PLAY, count(cards('you', ['drop'], { grade: { min: 2 } }), { min: 4 })),
-        all(delayedLegionRule(), count(cards('you', ['drop'], DELAYED_COST), { min: 4 })),
+        all(
+          delayedLegionRule(),
+          not(DOGETTS_IN_PLAY),
+          count(cards('you', ['drop'], DELAYED_COST), { min: 4 }),
+        ),
       ),
     ),
     cost: [],
@@ -773,23 +781,23 @@ export const seekMate = (a: {
         }),
         topInOrder(bound('__seek_top')),
       ]),
-      if_(
-        delayedLegionRule(),
-        [
-          choose('__seek_return', cards('you', ['drop'], DELAYED_COST), 4, {
-            prompt: 'Return four normal units without Sentinel from your drop zone to your deck',
-          }),
-        ],
-        [
-          if_(not(DOGETTS_IN_PLAY), [
+      if_(not(DOGETTS_IN_PLAY), [
+        if_(
+          delayedLegionRule(),
+          [
+            choose('__seek_return', cards('you', ['drop'], DELAYED_COST), 4, {
+              prompt: 'Return four normal units without Sentinel from your drop zone to your deck',
+            }),
+          ],
+          [
             choose('__seek_return', cards('you', ['drop']), 4, {
               prompt: 'Return four cards from your drop zone to your deck',
             }),
-          ]),
-        ],
-      ),
-      moveTo(bound('__seek_return'), 'deck_bottom'),
-      if_(delayedLegionRule(), [shuffle()]),
+          ],
+        ),
+        moveTo(bound('__seek_return'), 'deck_bottom'),
+        if_(delayedLegionRule(), [shuffle()]),
+      ]),
       search('__seek_mate', { nameIn: a.names }, 1),
       legion(bound('__seek_mate')),
       shuffle(),

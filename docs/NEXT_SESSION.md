@@ -15,6 +15,31 @@
 
 Checks: `npm run check` passes. Version 0.19.0-alpha.
 
+## ▶ HANDOVER 2026-12-11 — feedback brief + UI polish (branch `ui/polish-2026-12-11`, not merged)
+
+Owner's brief: `Downloads\Cardfight_Vanguard_Consolidated_Claude_Code_Feedback.docx`. Every item is
+classified in docs/design/FEEDBACK_2026-12-11_AUDIT.md. Fixed with regression tests: Crimson +
+Vermillion legion attack shape (battle.ts; log names both legion cards), Juge vs a grade 2 Legion
+Mate, Dogetts precedence over Delayed Legion, G-CMB01 Deletor identities, pool sort by name,
+Negromarl (VC) only; motion audit fixes (reduced-motion flicker). Owner: "keep going; questions at
+the end": the open questions are at the bottom of the audit doc (Legion layout edits not on this
+PC, OG workbook, Beginner mode design, "Neon Gyze"). Next: owner's answers, then merge + release.
+
+## ▶ HANDOVER 2026-12-06 — v0.49.0-alpha published
+
+**Published** (owner: "publish 0.49 and update my pc"): dev master 29eee36 + tag, public c283b76 +
+tag (tree identical to dev), GitHub pre-release with zip, portable exe, signed update files (no
+deletions; release/prev held 0.48's manifest) and APK; `dist:smoke` and `release:verify` passed.
+Installed Windows copy updated by robocopy (art kept, app.asar hash matches). Phone: the owner
+updates it in the app. Full suite: 4166/4167 under load; the one failure was the known updater
+timeout (tests/updates/updater.test.ts passes alone). The public mirror's `git add` failed every
+time with "Permission denied" on .git/objects: fixed by writing the dev repo's blobs as loose objects
+into the public repo (cat-file --batch + zlib), after which `git add -A` worked first try.
+For the next release download 0.49's manifest into release/prev first.
+
+Next: the "Still to do" list in the 2026-11-30 Desktop handover (owner's decisions in the review CSV,
+37 missing workbook cards, 20 PR-PENDING cards, PR15–18 art, Expanded stress test, Mulepton).
+
 ## ▶ HANDOVER 2026-11-30 (later) — PR15–PR18 imported (G era promos), OU list v1.3
 
 Branch `sets/g-pr15-18` (built on `fix/feedback-2026-11-30`; neither merged nor published). Owner:

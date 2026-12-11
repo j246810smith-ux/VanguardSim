@@ -1,6 +1,6 @@
 /**
  * House rule Negromarl (prompt pack 2026-11-15, 3.3): Witch Doctor of the Abyss, Negromarl
- * (BT02-012, printed grade 3 / 8000) gets +2000 or +3000 power on (VC) and (RC), Original era
+ * (BT02-012, printed grade 3 / 8000) gets +2000 or +3000 power on (VC) only (owner 2026-12-11), Original era
  * formats only, off by default; every other power effect adds on top.
  */
 import { describe, expect, it } from 'vitest';
@@ -30,11 +30,11 @@ describe('Negromarl house rule', () => {
     expect(basePower(s, ctx, unitAt(s, 0, 'vanguard'))).toBe(8000);
   });
 
-  it('+2000 or +3000 on (VC) and (RC)', () => {
+  it('+2000 or +3000 on (VC), never on (RC)', () => {
     for (const bonus of [2000, 3000] as const) {
       const s = board(bonus);
       expect(basePower(s, ctx, unitAt(s, 0, 'vanguard'))).toBe(8000 + bonus);
-      expect(basePower(s, ctx, unitAt(s, 0, 'front_left'))).toBe(8000 + bonus);
+      expect(basePower(s, ctx, unitAt(s, 0, 'front_left'))).toBe(8000);
     }
   });
 

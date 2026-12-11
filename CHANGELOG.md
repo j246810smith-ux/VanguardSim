@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.50.0-alpha — 2026-12-11
+
+- **Fix: Dragonic Kaiser Crimson + Vermillion attacked only one unit.** Vermillion's "battles every
+  unit in your opponent's front row" belongs to the Legion Mate; a legion attacks as one unit, so
+  the mate's attack shapes now apply to the legion's attack. The battle log names both legion cards
+  and every unit the attack battles.
+- **Fix: Heat Elemental, Juge** works when a legion whose Legion Mate is grade 2 attacks.
+- **Earth Elemental, Dogetts with Delayed Legion:** while Dogetts is on (RC) its printed cost
+  replaces the Legion cost; the two costs no longer add up. Delayed Legion's handling of the mate
+  stays.
+- **Deletors:** the G-CMB01 printings of Iggy, Jail, Guim and Nie use the official English names
+  of their BT16 originals, so the four-copy limit counts both printings together.
+- **Card pool sort:** set order or name A–Z in the Deck Builder and Card Database.
+- **House rule Negromarl:** the bonus applies on (VC) only.
+- **Legion layout (owner's screenshots):** the Legion Leader on the left and the Legion Mate on its
+  right on the vanguard circle, each with its own power plate; the leader's plate is never covered.
+  Mirrored on the opponent's side.
+- **Motion:** with Reduced motion on, three looping animations (ability goal text, CPU thinking
+  dots, attacked-unit ring) no longer flicker; battle buttons press in; dialogs and the draw sheen
+  follow Reduced motion; dropdowns open from their button.
+
 ## 0.49.0-alpha — 2026-11-30
 
 - **Fix: "Something went wrong on screen — Unknown card ID HIDDEN" after Dark Queen of

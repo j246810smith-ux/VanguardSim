@@ -69,7 +69,13 @@ export function describe(
       };
     case 'ATTACK_DECLARED':
       return {
-        text: `${n(e.attacker)} attacks ${n(e.target)}${e.booster ? ` (boosted by ${n(e.booster)})` : ''}`,
+        // a legion attacks as both cards; a multi-target attack names every unit it battles
+        text: `${n(e.attacker)}${e.attackerMate ? ` & ${n(e.attackerMate)}` : ''} attacks ${[
+          e.target,
+          ...(e.extraTargets ?? []),
+        ]
+          .map(n)
+          .join(', ')}${e.booster ? ` (boosted by ${n(e.booster)})` : ''}`,
         tone: tone(e.player),
       };
     case 'GUARDIAN_CALLED':

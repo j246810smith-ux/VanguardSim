@@ -568,6 +568,39 @@ describe('Narukami: Eradicators and binding', () => {
     expect(pw(r.state, crimson)).toBe(before + 2000);
   });
 
+  // Feedback brief 2026-12-11 item 1: the legion attacked only the chosen unit.
+  it('G-BT02-012 + BT06-006: Vermillion made free by Crimson gives the LEGION attack every front-row unit', () => {
+    let s = scene(
+      [DECK.NK(), DECK.KG()],
+      {
+        circles: { vanguard: 'G-BT02-012' },
+        damage: ['G-BT02-056', 'G-BT02-056', 'G-BT02-056', 'G-BT02-056'],
+      },
+      {
+        circles: { vanguard: 'G-BT01-014', front_left: 'G-BT01-073', front_right: 'G-BT01-073' },
+      },
+      { at: 'main', also: ['BT06-006'] },
+    );
+    s = fill(fill(s, 'drop', 4), 'soul', 1);
+    let r = act(s, 'vanguard')!; // Seek Mate
+    const mate = r.state.players[0].legion!.mate;
+    const crimson = unitAt(r.state, 0, 'vanguard');
+    r = settle(gApply(r.state, { type: 'ACTIVATE', player: 0, source: crimson, abilityId: '2' }));
+    const o = gLegal(r.state, 0, 'ACTIVATE')!.options.find((x) => x.source === mate)!;
+    r = settle(
+      gApply(r.state, { type: 'ACTIVATE', player: 0, source: mate, abilityId: o.abilityId }),
+    );
+    r = settle(gApply(r.state, { type: 'END_PHASE', player: 0 }));
+    r = attack(r.state, 'vanguard', false, { stopWhen: atGuard });
+    const b = r.state.battle!;
+    expect(b.attackerMate).toBe(mate);
+    const targets = [b.target, ...b.extraTargets.map((t) => t.id)];
+    const opp = r.state.players[1].circles;
+    expect(new Set(targets)).toEqual(
+      new Set([opp.vanguard.at(-1), opp.front_left.at(-1), opp.front_right.at(-1)]),
+    );
+  });
+
   it('G-BT02-047 Rudra: [CB1] the opponent retires one rear-guard for each Rudra on (RC)', () => {
     const s = scene(
       [DECK.NK(), DECK.KG()],
